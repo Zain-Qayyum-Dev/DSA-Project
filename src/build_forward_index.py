@@ -22,5 +22,20 @@ def build_forward_index(docs_path, lexicon, fwd_path, meta_path):
          open(meta_path, "w", encoding="utf-8") as meta:
         for doc in read_jsonl(docs_path):
             title_toks, tag_toks, body_toks = doc_fields(doc)
+
+            terms = {}
+            fields = ((0, title_toks), (1, tag_toks), (2, body_toks))
+            for field_idx, toks in fields:
+                for tok in toks:
+                    if tok not in lexicon:
+                        continue
+                    wid = str(lexicon[tok][0])
+                    entry = terms.setdefault(wid, [0, 0, 0, -1])
+                    entry[field_idx] += 1
+
+            length = len(title_toks) + len(tag_toks) + len(body_toks)
+            fwd.write(json.dumps(
+                {"doc_id": doc["id"], "length": length, "terms": terms},
+                ensure_ascii=False) + "\n")
             count += 1
     return count
