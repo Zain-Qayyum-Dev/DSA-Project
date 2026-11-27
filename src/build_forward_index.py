@@ -50,3 +50,13 @@ def build_forward_index(docs_path, lexicon, fwd_path, meta_path):
             }, ensure_ascii=False) + "\n")
             count += 1
     return count
+if __name__ == "__main__":
+    import sys
+    from build_lexicon import load_lexicon
+
+    docs_path = sys.argv[1] if len(sys.argv) > 1 else config.DOCS_FILE
+    lexicon = load_lexicon()
+    n = build_forward_index(docs_path, lexicon,
+                            "index/forward_index.jsonl",
+                            "index/doc_meta.jsonl")
+    print(f"Indexed {n} documents")
