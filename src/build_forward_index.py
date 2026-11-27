@@ -26,13 +26,14 @@ def build_forward_index(docs_path, lexicon, fwd_path, meta_path):
             terms = {}
             fields = ((0, title_toks), (1, tag_toks), (2, body_toks))
             for field_idx, toks in fields:
-                for tok in toks:
+                for pos, tok in enumerate(toks):
                     if tok not in lexicon:
                         continue
                     wid = str(lexicon[tok][0])
                     entry = terms.setdefault(wid, [0, 0, 0, -1])
                     entry[field_idx] += 1
-
+                    if field_idx == 2 and entry[3] == -1:
+                        entry[3] = pos
             length = len(title_toks) + len(tag_toks) + len(body_toks)
             fwd.write(json.dumps(
                 {"doc_id": doc["id"], "length": length, "terms": terms},
