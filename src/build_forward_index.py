@@ -38,5 +38,15 @@ def build_forward_index(docs_path, lexicon, fwd_path, meta_path):
             fwd.write(json.dumps(
                 {"doc_id": doc["id"], "length": length, "terms": terms},
                 ensure_ascii=False) + "\n")
+            meta.write(json.dumps({
+                "doc_id": doc["id"],
+                "title": doc["title"],
+                "tags": doc["tags"],
+                "score": doc["score"],
+                "views": doc["views"],
+                "answer_count": doc["answer_count"],
+                "created": doc["created"],
+                "snippet": doc["question"][:200],
+            }, ensure_ascii=False) + "\n")
             count += 1
     return count
