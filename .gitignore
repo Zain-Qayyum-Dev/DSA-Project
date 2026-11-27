@@ -1,0 +1,16 @@
+# Big raw/derived data - never commit (GitHub rejects files > 100 MB)
+Posts.xml
+*.7z
+data/docs.jsonl
+index/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
