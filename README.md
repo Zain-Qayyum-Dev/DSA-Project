@@ -1,34 +1,46 @@
 # TechSeek - Search Engine for Technical Q&A (CS-250 DSA Project)
 
-Search engine over the Ask Ubuntu Stack Exchange dump (CC BY-SA).
-All index data is stored in plain files (no database).
+TechSeek is a search engine over the Ask Ubuntu Stack Exchange dump. All index data is stored in plain files (no database).
 
 ## Folder layout
 ```
-src/       all source code
-tests/     unit tests
+src/           all source code
+tests/         unit tests
 data/sample/   small test data (committed); full data is NOT on git
-index/     generated index files (NOT on git)
+index/         generated index files (NOT on git)
 ```
 
 ## Setup
-1. Install Python 3.9+.
+1. Install Python 3.9+. Stage 2 uses only the standard library.
 2. Get the data: download `askubuntu.com.7z` from
    https://archive.org/download/stackexchange_20251231/stackexchange_20251231/
    and extract `Posts.xml`.
-3. Create the document file (streams Posts.xml, ~minutes):
-   `python src/prepare_dataset.py Posts.xml data/docs.jsonl --keep-every 3`
+3. Create the document file (streams `Posts.xml`, takes a few minutes):
+   ```
+   python src/prepare_dataset.py Posts.xml data/docs.jsonl --keep-every 3
+   ```
+   Our run produced 97,200 documents with a median of 166 words per document.
 
 ## Stage 2: Lexicon, Forward Index, Inverted Index
-Try everything on the tiny sample first:
+
+### Run the pipeline
+Try everything on the sample data first (about 1,000 documents):
+```
+python src/run_pipeline.py data/sample/docs_sample.jsonl
+```
+On the full data:
+```
+python src/run_pipeline.py
+```
+The pipeline builds, in order: the lexicon, the forward index (plus document metadata), and the inverted index. It prints the time each step takes. Each step can also be run on its own:
 ```
 python src/build_lexicon.py data/sample/docs_mini.jsonl
+python src/build_forward_index.py data/sample/docs_mini.jsonl
 ```
-Full data: `python src/build_lexicon.py`
 
 ### Shared rules
-- Tokenizer: lowercase, words = `[a-z0-9]+`, stopwords kept, tokens > 40 chars dropped (`src/text_utils.py`).
-- Fields per document: title, tags, body (= question + merged answers).
+- Tokenizer: lowercase, words are `[a-z0-9]+`, stopwords are kept, tokens longer than 40 characters are dropped (`src/text_utils.py`).
+- Fields per document: title, tags, body (question plus merged answers).
 - Word ids are assigned in alphabetical order.
 
 ### Output files (in `index/`)
@@ -37,10 +49,25 @@ Full data: `python src/build_lexicon.py`
 | `lexicon.json` | `{"word": [word_id, doc_freq, total_freq], ...}` |
 | `forward_index.jsonl` | `{"doc_id", "length", "terms": {"word_id": [title_tf, tag_tf, body_tf, first_body_pos]}}` |
 | `doc_meta.jsonl` | `{"doc_id", "title", "tags", "score", "views", "answer_count", "created", "snippet"}` |
-| `inverted_index.jsonl` | `{"word_id", "df", "postings": [[doc_id, title_tf, tag_tf, body_tf, first_pos], ...]}` sorted by word_id; postings sorted by doc_id |
+| `inverted_index.jsonl` | `{"word_id", "df", "postings": [[doc_id, title_tf, tag_tf, body_tf, first_pos], ...]}`, sorted by word_id, postings sorted by doc_id |
+
+### Design notes
+- The inverted index is built in word-id ranges, so memory stays low on the full dataset.
+- Postings are sorted by doc_id, ready for multi-word search and for splitting into barrels (next deliverable).
 
 ## Tests
-`python -m unittest discover -s tests -v`
+```
+python -m unittest discover -s tests -v
+```
+
+## Dataset and license
+Ask Ubuntu posts from the Stack Exchange data dump (community release, data up to 2025-12-31). Content is licensed under Creative Commons Attribution-ShareAlike: CC BY-SA 2.5 (before 2011-04-08), 3.0 (2011-04-08 to 2018-05-01), and 4.0 (after 2018-05-01). Credit goes to Stack Exchange and the original authors.
 
 ## Team
-See git history for each member's contributions.
+| Name | CMS ID | Contribution |
+|---|---|---|
+| Muhammad Saadain Zahid | 540229 | Repo setup, tokenizer and config, dataset parser, lexicon |
+| Aiman Asghar | 560448 | Forward index and document metadata |
+| Muhammad Zain Qayuum | 542221 | Inverted index, pipeline script, indexing tests |
+
+See the git history for each member's commits.
