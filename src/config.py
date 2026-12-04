@@ -25,3 +25,7 @@ INVERTED_INDEX_FILE = INDEX_DIR / "inverted_index.jsonl"
 
 # ---- tokenizer settings ------------------------------------------------
 MAX_TOKEN_LEN = 40   # longer "words" are code/hash junk and bloat the lexicon
+# ---- barrels (Stage 3) ----
+BARREL_DIR = INDEX_DIR / "barrels"
+BARREL_MAP_FILE = INDEX_DIR / "barrel_map.json"
+TARGET_POSTINGS_PER_BARREL = 400_000
