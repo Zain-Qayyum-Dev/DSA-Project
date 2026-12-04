@@ -4,7 +4,8 @@ Inverted index builder.
 Flips the forward index (doc -> words) into word -> documents.
 To keep RAM low we work in word-id RANGES: each pass collects postings only
 for ids in [low, high), writes them sorted by word_id, then frees memory.
-Docs are read in order, so every postings list is already sorted by doc_id.
+Docs may not be stored in doc_id order, so each postings list is sorted by
+doc_id before it is written.
 """
 import json
 import os
@@ -32,6 +33,7 @@ def build_inverted_index(fwd_path, out_path, vocab_size, range_size=RANGE_SIZE):
                         postings.setdefault(wid, []).append(
                             [doc_id, title_tf, tag_tf, body_tf, pos])
             for wid in sorted(postings):
+                postings[wid].sort()           # sort by doc_id (first item)
                 out.write(json.dumps({
                     "word_id": wid,
                     "df": len(postings[wid]),
