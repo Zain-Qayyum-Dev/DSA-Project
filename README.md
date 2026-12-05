@@ -57,7 +57,8 @@ python src/build_forward_index.py data/sample/docs_mini.jsonl
 
 ## Tests
 ```
-python -m unittest discover -s tests -v
+pip install pytest
+python -m pytest tests -v
 ```
 ## Building the index, running tests and benchmark
 
