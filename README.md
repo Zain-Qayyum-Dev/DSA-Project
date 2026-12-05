@@ -92,7 +92,7 @@ Ask Ubuntu posts from the Stack Exchange data dump (community release, data up t
 ## Team
 | Name | CMS ID | Contribution |
 |---|---|---|
-| Muhammad Saadain Zahid | 540229 | Repo setup, tokenizer and config, dataset parser, lexicon |
+| Muhammad Saadain Zahid | 540229 | Repo setup, tokenizer and config, dataset parser, lexicon,barrel builder |
 | Aiman Asghar | 560448 | Forward index and document metadata |
 | Muhammad Zain Qayuum | 542221 | Inverted index, pipeline script, indexing tests |
 
