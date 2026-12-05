@@ -31,3 +31,32 @@ def read_inverted():
 @pytest.fixture(scope="module")
 def reader():
     return BarrelReader()
+
+
+
+def test_get_postings_matches_inverted_index_for_every_word(reader):
+    checked = 0
+    for entry in read_inverted():
+        assert reader.get_postings(entry["word_id"]) == entry, \
+            f"mismatch for word_id {entry['word_id']}"
+        checked += 1
+    assert checked == reader.map["total_words"]
+
+
+def test_get_postings_many_matches_get_postings(reader):
+    batch = []
+
+    def check(entries):
+        ids = [e["word_id"] for e in entries]
+        many = reader.get_postings_many(ids)
+        assert set(many) == set(ids)
+        for wid in ids:
+            assert many[wid] == reader.get_postings(wid), f"mismatch for {wid}"
+
+    for entry in read_inverted():
+        batch.append(entry)
+        if len(batch) == 100:
+            check(batch)
+            batch = []
+    if batch:
+        check(batch)
