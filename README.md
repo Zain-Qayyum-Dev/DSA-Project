@@ -97,3 +97,30 @@ Ask Ubuntu posts from the Stack Exchange data dump (community release, data up t
 | Muhammad Zain Qayuum | 542221 | Inverted index, pipeline script, indexing tests |
 
 See the git history for each member's commits.
+
+## Stage 3: Barrels
+
+The inverted index is split into barrels, so a query reads only the files that hold its words instead of loading the whole index.
+
+### Run
+```
+python src/run_pipeline.py data/sample/docs_sample.jsonl   # includes the barrels step
+python src/build_barrels.py                                # barrels only, from index/inverted_index.jsonl
+python src/benchmark_barrels.py                            # lookup timings and memory
+```
+
+### How barrels work
+- Each barrel holds the postings of a consecutive range of word ids.
+- Barrels are split by number of postings (not number of words), so they end up about the same size. Common words like "the" have very large postings lists.
+- A word is never split across two barrels.
+- Each barrel has an offset table, so the reader can seek straight to one word.
+- `BarrelReader` (`src/barrel_reader.py`) finds the barrel with a binary search and keeps only a few offset tables in memory (LRU cache).
+
+### Output files (in `index/`)
+| File | Contents |
+|---|---|
+| `barrels/barrel_000.jsonl`, ... | same lines as `inverted_index.jsonl`, for one word-id range |
+| `barrels/barrel_000.idx.json` | `{"word_id": [byte_offset, byte_length]}` |
+| `barrel_map.json` | list of barrels with `first_word_id`, `last_word_id`, `num_words`, `num_postings`, `size_bytes` |
+
+Full-data results (97,200 documents): 32 barrels, 335,757 words, 12,332,642 postings. Pipeline total 180 s. Single-word lookup about 12-18 ms, 5-word lookup about 135-153 ms, peak memory about 41 MB (see docs/barrel_benchmark.txt).
