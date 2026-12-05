@@ -32,6 +32,10 @@ def run_pipeline(docs_path):
                              config.INVERTED_INDEX_FILE, len(lexicon))
     print(f"[3/3] Inverted index : {w} words  ({time.time() - t:.1f}s)")
 
+    t = time.time()
+    m = build_barrels()
+    print(f"Barrels : {m['num_barrels']} barrels  ({time.time() - t:.1f}s)")
+
     print(f"Done in {time.time() - total:.1f}s -> {config.INDEX_DIR}")
 
 
