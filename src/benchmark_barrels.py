@@ -39,9 +39,22 @@ def main():
     rng = random.Random(SEED)
     for k in range(1, MAX_WORDS + 1):
         queries = [rng.sample(word_ids, k) for _ in range(RUNS)]
-        reader = BarrelReader()
-        print(f"{k} words: {avg_ms(reader.get_postings_many, queries):.3f} ms")
 
+        reader = BarrelReader()
+        t_many = avg_ms(reader.get_postings_many, queries)
+
+        reader = BarrelReader()
+        t_single = avg_ms(lambda q: [reader.get_postings(w) for w in q], queries)
+                # memory: fresh reader so the map and offset tables are counted
+        tracemalloc.start()
+        reader = BarrelReader()
+        for q in queries:
+            reader.get_postings_many(q)
+        _, peak = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+
+        print(f"{k} words: many {t_many:.3f} ms | single {t_single:.3f} ms "
+              f"| peak {peak / 1024:.1f} KiB")
 
 if __name__ == "__main__":
     main()
