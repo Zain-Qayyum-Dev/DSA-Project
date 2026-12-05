@@ -5,6 +5,7 @@ Usage:
     python src/run_pipeline.py                                  # full data/docs.jsonl
     python src/run_pipeline.py data/sample/docs_sample.jsonl    # sample
 """
+from build_barrels import build_barrels
 import sys
 import time
 
