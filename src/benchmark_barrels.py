@@ -37,6 +37,21 @@ def avg_ms(fn, queries):
 def main():
     word_ids = load_word_ids()
     rng = random.Random(SEED)
+    info = BarrelReader().map
+
+    lines = [
+        "Barrel lookup benchmark",
+        f"barrels={info['num_barrels']}  words={info['total_words']}  "
+        f"postings={info['total_postings']}",
+        f"{RUNS} random queries per row, words drawn uniformly from the index "
+        f"(seed {SEED})",
+        "'many' = get_postings_many (one call); 'single' = get_postings per word",
+        "",
+        f"{'words':>5} | {'many (ms)':>10} | {'single (ms)':>11} | "
+        f"{'peak mem (KiB)':>14} | {'idx loads':>9}",
+        "-" * 62,
+    ]
+
     for k in range(1, MAX_WORDS + 1):
         queries = [rng.sample(word_ids, k) for _ in range(RUNS)]
 
@@ -45,7 +60,7 @@ def main():
 
         reader = BarrelReader()
         t_single = avg_ms(lambda q: [reader.get_postings(w) for w in q], queries)
-                # memory: fresh reader so the map and offset tables are counted
+
         tracemalloc.start()
         reader = BarrelReader()
         for q in queries:
@@ -53,8 +68,14 @@ def main():
         _, peak = tracemalloc.get_traced_memory()
         tracemalloc.stop()
 
-        print(f"{k} words: many {t_many:.3f} ms | single {t_single:.3f} ms "
-              f"| peak {peak / 1024:.1f} KiB")
+        lines.append(f"{k:>5} | {t_many:>10.3f} | {t_single:>11.3f} | "
+                     f"{peak / 1024:>14.1f} | {reader.stats()['idx_loads']:>9}")
+
+    text = "\n".join(lines)
+    print(text)
+    OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    OUT_FILE.write_text(text + "\n", encoding="utf-8")
+    print(f"\nSaved to {OUT_FILE}")
 
 if __name__ == "__main__":
     main()
