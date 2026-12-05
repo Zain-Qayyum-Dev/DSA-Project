@@ -32,3 +32,16 @@ def avg_ms(fn, queries):
     for q in queries:
         fn(q)
     return (time.perf_counter() - start) / len(queries) * 1000
+
+
+def main():
+    word_ids = load_word_ids()
+    rng = random.Random(SEED)
+    for k in range(1, MAX_WORDS + 1):
+        queries = [rng.sample(word_ids, k) for _ in range(RUNS)]
+        reader = BarrelReader()
+        print(f"{k} words: {avg_ms(reader.get_postings_many, queries):.3f} ms")
+
+
+if __name__ == "__main__":
+    main()
