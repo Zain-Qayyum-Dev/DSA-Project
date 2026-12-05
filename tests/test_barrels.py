@@ -60,3 +60,32 @@ def test_get_postings_many_matches_get_postings(reader):
             batch = []
     if batch:
         check(batch)
+
+def test_unknown_word_id_returns_none(reader):
+    last = reader.barrels[-1]["last_word_id"]
+    assert reader.get_postings(last + 1) is None          # above every barrel
+    assert reader.get_postings(last + 1_000_000) is None
+    assert reader.get_postings(-1) is None                # below every barrel
+
+
+def test_get_postings_many_handles_duplicates_and_unknowns(reader):
+    last = reader.barrels[-1]["last_word_id"]
+    first = reader.barrels[0]["first_word_id"]
+    ids = [first, first, last, last + 1]
+    many = reader.get_postings_many(ids)
+    assert many[first] == reader.get_postings(first)
+    assert many[last] == reader.get_postings(last)
+    assert many[last + 1] is None
+
+
+def test_gap_inside_barrel_range_returns_none(reader):
+    """An id that lies inside a barrel's range but is not in the index."""
+    for b in reader.barrels:
+        with open(config.BARREL_DIR / b["idx"], encoding="utf-8") as f:
+            present = {int(k) for k in json.load(f)}
+        for wid in range(b["first_word_id"], b["last_word_id"]):
+            if wid not in present:
+                assert reader.get_postings(wid) is None
+                assert reader.get_postings_many([wid])[wid] is None
+                return
+    pytest.skip("no gaps in word ids (every id from 0 is present)")
