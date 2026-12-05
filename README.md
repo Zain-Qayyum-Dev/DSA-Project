@@ -59,6 +59,31 @@ python src/build_forward_index.py data/sample/docs_mini.jsonl
 ```
 python -m unittest discover -s tests -v
 ```
+## Building the index, running tests and benchmark
+
+Build the whole index (lexicon, forward index, inverted index, barrels):
+
+```
+python src/run_pipeline.py
+```
+
+To use the small sample instead of the full dataset:
+
+```
+python src/run_pipeline.py data/sample/docs_sample.jsonl
+```
+
+Run the barrel reader tests (the index must be built first):
+
+```
+python -m pytest tests/test_barrels.py -v
+```
+
+Run the lookup benchmark (results are saved to `docs/barrel_benchmark.txt`):
+
+```
+python src/benchmark_barrels.py
+```
 
 ## Dataset and license
 Ask Ubuntu posts from the Stack Exchange data dump (community release, data up to 2025-12-31). Content is licensed under Creative Commons Attribution-ShareAlike: CC BY-SA 2.5 (before 2011-04-08), 3.0 (2011-04-08 to 2018-05-01), and 4.0 (after 2018-05-01). Credit goes to Stack Exchange and the original authors.
