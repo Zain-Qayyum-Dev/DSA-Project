@@ -1,0 +1,4 @@
+Index 1 document          : 0.14 ms, searchable at once: yes
+Index 1000 documents      : 0.09 s total (0.092 ms each, limit 60 s)
+Searches during indexing  : 1 queries answered, average 413.1 ms, slowest 413.1 ms
+Documents in extra index  : 1001

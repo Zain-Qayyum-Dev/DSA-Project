@@ -1,0 +1,13 @@
+Engine loaded in 1.2 s, 97200 documents, 335757 words, memory 300.7 MB
+
+query group          avg ms   max ms   limit
+1 common word         126.1    311.7   <500  ok
+1 random word          13.9    274.6   <500  ok
+2 common words        156.0    425.7   <1500  ok
+3 common words        160.2    504.0   <1500  ok
+4 common words        214.7    473.0   <1500  ok
+5 common words        242.9    505.4   <1500  ok
+3 words, semantic     376.6    602.6   <1500
+autocomplete           0.00     0.01   <100  ok
+
+Memory after all queries: 332.8 MB   (limit 2048 MB)

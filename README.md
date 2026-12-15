@@ -166,9 +166,6 @@ and is **not** committed.
 | Web UI: search, autocomplete dropdown, pagination, highlighting, add-content page | `src/app.py`, `web/` |
 
 ### Stage 4 team work
-
-| Member | Part |
-|---|---|
-| A - Saadain (540229) | ranking, search engine, Flask app, web UI, search benchmark |
-| B - (name, CMS ID) | autocomplete trie, semantic search, embeddings builder |
-| C - (name, CMS ID) | dynamic index, file ingest, dynamic benchmark, final testing |
+- Saadain (540229): ranking, search engine, Flask app, web UI
+- Aiman Asghar (560448): forward index, barrel reader, autocomplete, semantic search
+- Muhammad Zain Qayuum (542221): inverted index, pipeline, tests, dynamic index, upload
