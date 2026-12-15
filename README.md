@@ -124,3 +124,51 @@ python src/benchmark_barrels.py                            # lookup timings and 
 | `barrel_map.json` | list of barrels with `first_word_id`, `last_word_id`, `num_words`, `num_postings`, `size_bytes` |
 
 Full-data results (97,200 documents): 32 barrels, 335,757 words, 12,332,642 postings. Pipeline total 180 s. Single-word lookup about 12-18 ms, 5-word lookup about 135-153 ms, peak memory about 41 MB (see docs/barrel_benchmark.txt).
+## Stage 4 - Search engine, web UI and testing
+
+TechSeek answers a query by reading only the barrels that hold the query words.
+
+```
+browser  ->  Flask (src/app.py)  ->  SearchEngine (src/search_engine.py)
+                                       |- lexicon.json            word -> word_id
+                                       |- BarrelReader            postings of a word (one disk read)
+                                       |- DynamicIndex            documents added after the build
+                                       |- SemanticExpander        similar words (GloVe)
+                                       '- ranking.py              scores
+             Autocomplete (trie)  <-  /api/suggest
+```
+
+### Run it
+
+```
+pip install -r requirements.txt
+python src/run_pipeline.py            # builds the indexes and barrels (once)
+python src/build_embeddings.py glove-wiki-gigaword-50.gz   # semantic search (once)
+python src/app.py                     # open http://127.0.0.1:5000
+python -m pytest tests -v             # all tests
+python src/benchmark_search.py        # speed + memory -> docs/search_benchmark.txt
+python src/benchmark_dynamic.py       # adding documents -> docs/dynamic_benchmark.txt
+```
+
+GloVe 50d (66 MB) is downloaded from
+https://github.com/RaRe-Technologies/gensim-data/releases/download/glove-wiki-gigaword-50/glove-wiki-gigaword-50.gz
+and is **not** committed.
+
+### Features
+
+| Feature | Where |
+|---|---|
+| Single-word and multi-word (AND) search | `src/search_engine.py` |
+| Ranking: frequency (log body count, idf), position (title 5, tag 3, early body), metadata (votes, answers, views) | `src/ranking.py` |
+| Autocomplete: trie, top-5 per node, under 1 ms | `src/autocomplete.py` |
+| Semantic search: GloVe vectors, cosine similarity, similar words count half | `src/semantic.py`, `src/build_embeddings.py` |
+| Add documents: manual form, JSON / JSONL / TXT upload, searchable at once, saved in `data/added_docs.jsonl` | `src/dynamic_index.py`, `src/ingest.py` |
+| Web UI: search, autocomplete dropdown, pagination, highlighting, add-content page | `src/app.py`, `web/` |
+
+### Stage 4 team work
+
+| Member | Part |
+|---|---|
+| A - Saadain (540229) | ranking, search engine, Flask app, web UI, search benchmark |
+| B - (name, CMS ID) | autocomplete trie, semantic search, embeddings builder |
+| C - (name, CMS ID) | dynamic index, file ingest, dynamic benchmark, final testing |

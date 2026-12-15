@@ -14,3 +14,6 @@ venv/
 .vscode/
 .idea/
 .DS_Store
+
+glove*.gz
+data/added_docs.jsonl
