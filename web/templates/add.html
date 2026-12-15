@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Add content - TechSeek{% endblock %}
+{% block nav_add %}active{% endblock %}
+{% block content %}
+<h1 class="page-title">Add content</h1>
+<p class="sub">New documents become searchable within seconds, and searching keeps working while they are indexed.</p>
+<p class="notice" id="unavailable" hidden>Adding content is not switched on in this build yet.</p>
+
+<div class="tabs" role="tablist">
+  <button class="tab active" data-tab="form" role="tab">Write a document</button>
+  <button class="tab" data-tab="file" role="tab">Upload a file</button>
+</div>
+
+<form id="add-form" class="panel">
+  <label>Title <input name="title" required maxlength="300" placeholder="How do I ...?"></label>
+  <label>Tags <small>(separated by commas)</small> <input name="tags" placeholder="java, install"></label>
+  <label>Question <textarea name="question" rows="6" required placeholder="Describe the problem"></textarea></label>
+  <label>Answer <small>(optional)</small> <textarea name="answer" rows="5" placeholder="A solution"></textarea></label>
+  <button type="submit">Add and index</button>
+  <p id="add-status" class="status" role="status"></p>
+</form>
+
+<form id="file-form" class="panel" hidden>
+  <p>Accepted: <b>.json</b> (a list of documents), <b>.jsonl</b> (one document per line) or <b>.txt</b> (first line = title, rest = text).</p>
+  <p><a href="#" id="example-link">Show an example JSON</a></p>
+  <pre id="example" hidden>[
+  {"title": "How to update Ubuntu?", "tags": ["update", "apt"],
+   "question": "Which command updates all packages?",
+   "answers": ["Run sudo apt update && sudo apt upgrade"]}
+]</pre>
+  <label>File <input type="file" name="file" accept=".json,.jsonl,.txt" required></label>
+  <button type="submit">Upload and index</button>
+  <p id="file-status" class="status" role="status"></p>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='add.js') }}"></script>{% endblock %}

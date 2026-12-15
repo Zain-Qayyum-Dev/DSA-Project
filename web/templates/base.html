@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TechSeek{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="/">Tech<span>Seek</span></a>
+    <nav>
+      <a href="/" class="{% block nav_search %}{% endblock %}">Search</a>
+      <a href="/add" class="{% block nav_add %}{% endblock %}">Add content</a>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>TechSeek &middot; search engine over the Ask Ubuntu dataset (CC BY-SA) &middot; CS-250 DSA, NUST SEECS</footer>
+  <script>window.FEATURES = {{ features | tojson }};</script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

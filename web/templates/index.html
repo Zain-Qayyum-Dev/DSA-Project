@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block nav_search %}active{% endblock %}
+{% block content %}
+<section id="hero">
+  <h1>Find answers in <span class="accent">Ask Ubuntu</span></h1>
+  <p class="sub" id="stats">&nbsp;</p>
+</section>
+
+<form id="search-form" autocomplete="off" role="search">
+  <div class="box">
+    <input id="q" name="q" type="text" placeholder="Search questions, e.g. install java" aria-label="Search" maxlength="300" autofocus>
+    <button type="submit">Search</button>
+    <ul id="suggestions" class="suggest" role="listbox" hidden></ul>
+  </div>
+  <label class="toggle" id="semantic-wrap">
+    <input type="checkbox" id="semantic"> Semantic search <small>(also match similar words)</small>
+  </label>
+</form>
+
+<div id="summary" class="summary" hidden></div>
+<div id="expanded" class="expanded" hidden></div>
+<div id="results"></div>
+<nav id="pager" class="pager" aria-label="Pages" hidden></nav>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='search.js') }}"></script>{% endblock %}
