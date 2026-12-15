@@ -2,3 +2,7 @@
 # standard library (Python 3.9+). Later stages will add packages here,
 # e.g. fastapi, uvicorn, numpy (for GloVe embeddings).
 # pytest
+
+flask
+numpy
+psutil
