@@ -1,0 +1,20 @@
+[
+  {
+    "title": "How do I update all packages on Ubuntu from the terminal?",
+    "tags": ["apt", "update", "command-line"],
+    "question": "I want to update every installed package on my Ubuntu machine without using the graphical software updater. Which commands should I run?",
+    "answers": ["Run sudo apt update to refresh the package lists and then sudo apt upgrade to install the newer versions."]
+  },
+  {
+    "title": "Why is my wifi disconnecting every few minutes?",
+    "tags": ["wireless", "networking", "drivers"],
+    "question": "My laptop loses the wifi connection every few minutes after waking from suspend. Restarting the network manager fixes it for a while.",
+    "answers": ["Disable wifi power saving in the NetworkManager configuration and update the wireless driver."]
+  },
+  {
+    "title": "How to check which version of Ubuntu is installed?",
+    "tags": ["version", "lsb-release"],
+    "question": "How can I see the exact Ubuntu release number from the command line?",
+    "answers": ["Use lsb_release -a or cat /etc/os-release."]
+  }
+]

@@ -1,0 +1,2 @@
+How to free disk space on Ubuntu after many updates
+My root partition is almost full. Old kernels and cached package files take a lot of space. Run sudo apt autoremove to remove unused packages and sudo apt clean to delete the downloaded package cache.
