@@ -167,5 +167,7 @@ and is **not** committed.
 
 ### Stage 4 team work
 - Saadain (540229): ranking, search engine, Flask app, web UI
-- Aiman Asghar (560448): forward index, barrel reader, autocomplete, semantic search
-- Muhammad Zain Qayuum (542221): inverted index, pipeline, tests, dynamic index, upload
+- Aiman Asghar (560448): inverted index, barrel reader, autocomplete, semantic search
+- Muhammad Zain Qayuum (542221): forward index, pipeline, tests, dynamic index, upload
+## Live demo
+https://techseek.onrender.com (Render free tier, 1,003 document sample). The full 97,200 document version runs locally.
