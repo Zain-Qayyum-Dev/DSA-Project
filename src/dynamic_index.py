@@ -36,6 +36,7 @@ class DynamicIndex:
         self._next_id = first_doc_id
         self._postings = {}        # word -> list of postings
         self._meta = {}            # doc_id -> metadata dict
+        self._docs = {}            # doc_id -> the full document (for the detail page)
         self._lock = threading.Lock()
         self._persist_path = persist_path
         if persist_path is not None and persist_path.exists():
@@ -73,6 +74,7 @@ class DynamicIndex:
             self._next_id += 1
             meta["doc_id"] = doc_id
             self._meta[doc_id] = meta
+            self._docs[doc_id] = doc
             for word in set(title) | set(tags) | set(body):
                 self._postings.setdefault(word, []).append(
                     [doc_id, title_tf[word], tag_tf[word], body_tf[word], first_pos.get(word, -1)])
@@ -88,6 +90,10 @@ class DynamicIndex:
         """Postings of `word` in the added documents ([] if none)."""
         with self._lock:
             return list(self._postings.get(word, ()))
+
+    def get_document(self, doc_id):
+        with self._lock:
+            return self._docs.get(doc_id)
 
     def meta(self, doc_id):
         with self._lock:

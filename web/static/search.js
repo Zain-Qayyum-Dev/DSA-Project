@@ -38,7 +38,7 @@
   }
 
   // ---------- state shared by search and autocomplete ----------
-  let searchToken = 0;
+  let searchToken = 0, currentQuery = "";
   let items = [], active = -1, suggestToken = 0, timer = null;
 
   // ---------- searching ----------
@@ -66,6 +66,7 @@
       return;
     }
     if (token !== searchToken) return;      // a newer search already replaced this one
+    currentQuery = data.query;
     render(data);
   }
 
@@ -93,7 +94,10 @@
   function card(r, terms) {
     const c = el("article", "result");
     const h = el("h3");
-    h.append(highlight(r.title, terms));
+    const link = el("a", "title-link");
+    link.href = "/doc/" + r.doc_id + "?q=" + encodeURIComponent(currentQuery);
+    link.append(highlight(r.title, terms));
+    h.append(link);
     const snip = el("p", "snippet");
     snip.append(highlight(r.snippet, terms));
     const meta = el("div", "meta");
@@ -102,6 +106,16 @@
     meta.append(el("span", "", r.answers + (r.answers === 1 ? " answer" : " answers")));
     meta.append(el("span", "", r.views.toLocaleString() + " views"));
     if (r.created) meta.append(el("span", "", String(r.created).slice(0, 10)));
+    const more = el("a", "more-link", "Read full question \u2192");
+    more.href = link.href;
+    meta.append(more);
+    if (r.url) {
+      const src = el("a", "more-link", "Ask Ubuntu \u2197");
+      src.href = r.url;
+      src.target = "_blank";
+      src.rel = "noopener noreferrer";
+      meta.append(src);
+    }
     meta.append(el("span", "rel", "relevance " + r.relevance));
     c.append(h, snip, meta);
     return c;

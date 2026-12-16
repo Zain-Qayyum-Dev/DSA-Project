@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block nav_search %}active{% endblock %}
+{% block title %}{% if doc %}{{ doc.title }} - TechSeek{% else %}Not found - TechSeek{% endif %}{% endblock %}
+{% block content %}
+<article class="doc">
+  <a id="back" class="back" href="{{ '/?q=' ~ (request.args.get('q', '') | urlencode) if request.args.get('q') else '/' }}">&larr; Back to results</a>
+  {% if not doc %}
+    <h1>Document not found</h1>
+    <p class="empty">There is no document with this number.</p>
+  {% else %}
+    <h1>{{ doc.title }}</h1>
+    <div class="meta">
+      {% for t in doc.tags %}<span class="tag">{{ t }}</span>{% endfor %}
+      <span>{{ doc.votes }} votes</span>
+      <span>{{ doc.answer_count }} {{ 'answer' if doc.answer_count == 1 else 'answers' }}</span>
+      <span>{{ "{:,}".format(doc.views) }} views</span>
+      {% if doc.created %}<span>{{ doc.created }}</span>{% endif %}
+    </div>
+
+    {% if doc.url %}
+      <p class="source"><a href="{{ doc.url }}" target="_blank" rel="noopener noreferrer">View the original on Ask Ubuntu &#8599;</a></p>
+    {% endif %}
+
+    <h2>Question</h2>
+    <div class="body">{{ doc.question }}</div>
+    {% if not doc.full_text %}
+      <p class="note">Only the beginning of this document is available in this build.</p>
+    {% endif %}
+
+    {% if doc.answers %}
+      <h2>{{ doc.answers | length }} {{ 'answer' if doc.answers | length == 1 else 'answers' }}</h2>
+      {% for a in doc.answers %}
+        <div class="answer"><div class="answer-no">Answer {{ loop.index }}</div><div class="body">{{ a }}</div></div>
+      {% endfor %}
+    {% endif %}
+    <p class="license">Content from the Ask Ubuntu community, licensed CC BY-SA.</p>
+  {% endif %}
+</article>
+{% endblock %}
+{% block scripts %}
+<script>
+  // "Back to results" returns to the same page of results when we came from there.
+  document.getElementById("back").addEventListener("click", function (e) {
+    try {
+      if (document.referrer && new URL(document.referrer).origin === location.origin &&
+          history.length > 1) { e.preventDefault(); history.back(); }
+    } catch (err) { /* follow the normal link */ }
+  });
+</script>
+{% endblock %}

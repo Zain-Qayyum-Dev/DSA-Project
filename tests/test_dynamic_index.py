@@ -116,3 +116,11 @@ def test_utf8_bom_and_bad_bytes_are_tolerated():
     raw = b"\xef\xbb\xbf" + json.dumps({"title": "café", "question": "q"}).encode("utf-8")
     assert parse_upload("a.json", raw)[0]["title"] == "café"
     assert parse_upload("a.txt", b"Title\nbad byte \xff here")[0]["question"].startswith("bad byte")
+
+
+def test_added_document_can_be_read_back_in_full(tmp_path):
+    from dynamic_index import DynamicIndex
+    idx = DynamicIndex(first_doc_id=50, persist_path=tmp_path / "added.jsonl")
+    doc = {"title": "Rust", "tags": ["rust"], "question": "How to install rust?", "answers": ["rustup"]}
+    doc_id = idx.add_document(doc)
+    assert idx.get_document(doc_id) == doc and idx.get_document(999) is None

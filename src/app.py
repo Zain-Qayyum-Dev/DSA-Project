@@ -72,7 +72,7 @@ def build_components():
 
     lexicon = load_lexicon()
     doc_meta = load_doc_meta()
-    parts = {"autocomplete": None, "semantic": None, "dynamic": None, "parse_upload": None}
+    parts = {"autocomplete": None, "semantic": None, "dynamic": None, "parse_upload": None, "docs": None}
 
     cls = _optional("autocomplete", "Autocomplete")
     if cls:
@@ -87,19 +87,22 @@ def build_components():
     if cls:
         parts["dynamic"] = cls(first_doc_id=max(doc_meta, default=-1) + 1)
     parts["parse_upload"] = _optional("ingest", "parse_upload")
+    from doc_store import load_doc_store
+    parts["docs"] = load_doc_store()          # None if data/docs.jsonl is not on this machine
 
     engine = SearchEngine(lexicon=lexicon, doc_meta=doc_meta,
                           semantic=parts["semantic"], dynamic=parts["dynamic"])
     return engine, parts
 
 
-def create_app(engine=None, autocomplete=None, dynamic=None, parse_upload=None):
+def create_app(engine=None, autocomplete=None, dynamic=None, parse_upload=None, store=None):
     """Build the Flask app. Tests pass fakes; `python src/app.py` loads real data."""
     if engine is None:
         engine, parts = build_components()
         autocomplete = parts["autocomplete"]
         dynamic = parts["dynamic"]
         parse_upload = parts["parse_upload"]
+        store = parts["docs"]
 
     app = Flask(__name__, template_folder=str(WEB_DIR / "templates"),
                 static_folder=str(WEB_DIR / "static"))
@@ -201,6 +204,46 @@ def create_app(engine=None, autocomplete=None, dynamic=None, parse_upload=None):
         if not job:
             return jsonify({"error": "Unknown job."}), 404
         return jsonify(job)
+
+    # ---------------------------------------------------------------- one document
+    def load_document(doc_id):
+        """Full text if we have it, else just the title/snippet from the index."""
+        meta = engine.doc_meta.get(doc_id) or (dynamic.meta(doc_id) if dynamic else None)
+        if meta is None:
+            return None
+        from search_engine import source_url
+        is_base = doc_id in engine.doc_meta
+        full = store.get(doc_id) if store else None
+        if full is None and dynamic is not None and hasattr(dynamic, "get_document"):
+            full = dynamic.get_document(doc_id)
+        answers = list(full.get("answers", [])) if full else []
+        return {
+            "doc_id": doc_id,
+            "title": meta.get("title", ""),
+            "tags": meta.get("tags", []),
+            "votes": meta.get("score", 0),
+            "views": meta.get("views", 0),
+            "answer_count": meta.get("answer_count", len(answers)),
+            "created": str(meta.get("created", ""))[:10],
+            "question": (full.get("question") if full else None) or meta.get("snippet", ""),
+            "answers": answers,
+            "full_text": full is not None,
+            "url": source_url(doc_id) if is_base else None,
+        }
+
+    @app.get("/doc/<int:doc_id>")
+    def doc_page(doc_id):
+        doc = load_document(doc_id)
+        if doc is None:
+            return render_template("doc.html", doc=None, features=features()), 404
+        return render_template("doc.html", doc=doc, features=features())
+
+    @app.get("/api/doc/<int:doc_id>")
+    def api_doc(doc_id):
+        doc = load_document(doc_id)
+        if doc is None:
+            return jsonify({"error": "no such document"}), 404
+        return jsonify(doc)
 
     # ---------------------------------------------------------------- misc
     @app.get("/api/stats")

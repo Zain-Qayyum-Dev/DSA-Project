@@ -157,3 +157,69 @@ def test_clean_document_normalises_fields():
     assert err is None and doc["title"] == "T" and doc["tags"] == ["java", "install"]
     assert doc["answers"] == ["A"] and doc["question"] == "Q"
     assert clean_document([1, 2])[1] is not None
+
+
+# ---------------------------------------------------------------- document page
+class FakeStore:
+    def __init__(self):
+        self.docs = {1: {"doc_id": 1, "title": "x", "question": "How do I <b>install</b> it?",
+                         "answers": ["Use apt.", "Or snap."]}}
+
+    def get(self, doc_id):
+        return self.docs.get(doc_id)
+
+
+def make_client_with_store():
+    lexicon, postings, meta = build_index()
+    engine = SearchEngine(reader=FakeReader(postings), lexicon=lexicon, doc_meta=meta)
+    return create_app(engine=engine, store=FakeStore()).test_client(), meta
+
+
+def test_doc_page_shows_question_and_answers_and_escapes_html():
+    client, meta = make_client_with_store()
+    resp = client.get("/doc/1?q=install")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "Use apt." in html and "Or snap." in html
+    assert "&lt;b&gt;install&lt;/b&gt;" in html          # text, never live HTML
+    assert "<b>install</b>" not in html
+
+
+def test_api_doc_returns_json():
+    client, meta = make_client_with_store()
+    data = client.get("/api/doc/1").get_json()
+    assert data["full_text"] is True and data["answers"] == ["Use apt.", "Or snap."]
+
+
+def test_doc_page_without_store_falls_back_to_snippet():
+    client, _ = make_client(with_plugins=False)
+    doc_id = next(iter(client.get("/api/search?q=install").get_json()["results"]))["doc_id"]
+    data = client.get(f"/api/doc/{doc_id}").get_json()
+    assert data["full_text"] is False and data["question"]
+
+
+def test_unknown_document_is_404():
+    client, _ = make_client(with_plugins=False)
+    assert client.get("/doc/987654").status_code == 404
+    assert client.get("/api/doc/987654").status_code == 404
+
+
+def test_results_and_detail_page_link_to_the_original_question():
+    client, meta = make_client_with_store()
+    results = client.get("/api/search?q=install").get_json()["results"]
+    assert results and all(r["url"] == "https://askubuntu.com/questions/%d" % r["doc_id"] for r in results)
+    html = client.get("/doc/1").get_data(as_text=True)
+    assert 'href="https://askubuntu.com/questions/1"' in html and "View the original on Ask Ubuntu" in html
+
+
+def test_added_documents_have_no_askubuntu_link(tmp_path):
+    from dynamic_index import DynamicIndex
+    lexicon, postings, meta = build_index()
+    dyn = DynamicIndex(first_doc_id=max(meta) + 1, persist_path=tmp_path / "added.jsonl")
+    engine = SearchEngine(reader=FakeReader(postings), lexicon=lexicon, doc_meta=meta, dynamic=dyn)
+    client = create_app(engine=engine, dynamic=dyn).test_client()
+    new_id = dyn.add_document({"title": "Zzzfoo", "tags": [], "question": "zzzfoo bar", "answers": ["a"]})
+    res = client.get("/api/search?q=zzzfoo").get_json()["results"]
+    assert res and res[0]["doc_id"] == new_id and res[0]["url"] is None
+    page = client.get("/api/doc/%d" % new_id).get_json()
+    assert page["url"] is None and page["full_text"] is True and page["answers"] == ["a"]

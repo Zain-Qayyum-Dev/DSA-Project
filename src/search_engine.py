@@ -33,6 +33,15 @@ MAX_PAGE = 200          # nobody needs page 201; keeps top-k cheap
 MAX_QUERY_WORDS = 12    # protects the server from absurdly long queries
 
 
+ASKUBUNTU_URL = "https://askubuntu.com/questions/"
+
+
+def source_url(doc_id):
+    """The original page. Only documents from the dump have one; documents the
+    user adds later get no link."""
+    return ASKUBUNTU_URL + str(doc_id)
+
+
 def load_doc_meta(path=config.DOC_META_FILE):
     """doc_meta.jsonl -> {doc_id: {title, tags, score, ...}} (kept in RAM)."""
     return {m["doc_id"]: m for m in read_jsonl(path)}
@@ -161,6 +170,7 @@ class SearchEngine:
                     "created": meta.get("created", ""),
                     "snippet": meta.get("snippet", ""),
                     "relevance": round(score, 2),
+                    "url": source_url(doc_id) if doc_id in self.doc_meta else None,
                 })
 
         pages = (total + per_page - 1) // per_page
